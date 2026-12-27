@@ -18,7 +18,7 @@
 
 ### Fixed
 
-- n/a
+- Accept a major-only `rust-version` such as `"1"` in Cargo metadata.
 
 ## [0.23.1] - 2025-11-11
 

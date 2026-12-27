@@ -1248,14 +1248,9 @@ impl MetadataCommand {
     }
 }
 
-/// As per the Cargo Book the [`rust-version` field](https://doc.rust-lang.org/cargo/reference/manifest.html#the-rust-version-field) must:
-///
-/// > be a bare version number with two or three components;
-/// > it cannot include semver operators or pre-release identifiers.
-///
-/// [`semver::Version`] however requires three components. This function takes
-/// care of appending `.0` if the provided version number only has two components
-/// and ensuring that it does not contain a pre-release version or build metadata.
+/// Cargo can emit a bare major or major.minor in `rust_version`.
+/// Supply missing components for [`semver::Version`] while rejecting
+/// pre-release identifiers and build metadata.
 fn deserialize_rust_version<'de, D>(
     deserializer: D,
 ) -> std::result::Result<Option<Version>, D::Error>
@@ -1279,9 +1274,10 @@ where
         }
     }
 
-    if buf.matches('.').count() == 1 {
-        // e.g. 1.0 -> 1.0.0
-        buf.push_str(".0");
+    match buf.matches('.').count() {
+        0 => buf.push_str(".0.0"),
+        1 => buf.push_str(".0"),
+        _ => {}
     }
 
     Ok(Some(
@@ -1313,6 +1309,7 @@ mod test {
 
     #[test]
     fn test_deserialize_rust_version() {
+        assert_eq!(bare_version("1"), Version::new(1, 0, 0));
         assert_eq!(bare_version("1.2"), Version::new(1, 2, 0));
         assert_eq!(bare_version("1.2.0"), Version::new(1, 2, 0));
         assert_eq!(
