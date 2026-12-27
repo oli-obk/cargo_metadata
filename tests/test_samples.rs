@@ -959,3 +959,14 @@ fn test_unknown_target_kind_and_crate_type() {
     assert_eq!(target.kind[0], "future-kind".into());
     assert_eq!(target.crate_types[0], "future-type".into());
 }
+
+#[test]
+fn root_package_from_member_manifest() {
+    let mut command = MetadataCommand::new();
+    command.manifest_path("tests/basic_workspace/ex_lib/Cargo.toml");
+    let meta = command.exec().unwrap();
+    assert_eq!(meta.root_package().unwrap().name.as_str(), "ex_bin");
+
+    let meta = command.no_deps().exec().unwrap();
+    assert_eq!(meta.root_package().unwrap().name.as_str(), "ex_bin");
+}

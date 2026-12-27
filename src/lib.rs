@@ -289,22 +289,15 @@ pub struct Metadata {
 }
 
 impl Metadata {
-    /// Get the workspace's root package of this metadata instance.
+    /// Get the package defined by the workspace root manifest, or `None`
+    /// for a virtual workspace.
     pub fn root_package(&self) -> Option<&Package> {
-        match &self.resolve {
-            Some(resolve) => {
-                // if dependencies are resolved, use Cargo's answer
-                let root = resolve.root.as_ref()?;
-                self.packages.iter().find(|pkg| &pkg.id == root)
-            }
-            None => {
-                // if dependencies aren't resolved, check for a root package manually
-                let root_manifest_path = self.workspace_root.join("Cargo.toml");
-                self.packages
-                    .iter()
-                    .find(|pkg| pkg.manifest_path == root_manifest_path)
-            }
-        }
+        // Cargo's resolve.root can identify a member when its manifest
+        // was selected, even when the workspace has a root package.
+        let root_manifest_path = self.workspace_root.join("Cargo.toml");
+        self.packages
+            .iter()
+            .find(|pkg| pkg.manifest_path == root_manifest_path)
     }
 
     /// Get the workspace packages.

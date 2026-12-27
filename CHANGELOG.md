@@ -18,7 +18,7 @@
 
 ### Fixed
 
-- n/a
+- Return the workspace root package from `Metadata::root_package()` when invoked from a member.
 
 ## [0.23.1] - 2025-11-11
 
